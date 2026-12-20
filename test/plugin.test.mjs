@@ -17,6 +17,7 @@ const root = new URL('../', import.meta.url)
 test('manifest points to existing entrypoints and identifies the bundle', () => {
   const manifest = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
   assert.equal(manifest.name, '@okckd/tju-physics-tutor')
+  assert.equal(manifest.version, '0.1.1')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.engines.dsh, '^0.3.0-rc.4')
 
@@ -46,6 +47,8 @@ test('runtime skill exposes both invocation paths and required teaching content'
   assert.match(skill.description, /习题/)
   assert.match(skill.description, /笔记/)
   assert.match(skill.description, /参考解答/)
+  assert.match(skill.description, /提示/)
+  assert.match(skill.description, /课后题、期末题/)
 
   for (const phrase of [
     '审题与建模',
@@ -64,6 +67,61 @@ test('runtime skill exposes both invocation paths and required teaching content'
     assert.ok(SKILL_CONTENT.includes(phrase), `missing: ${phrase}`)
   }
   assert.ok(SKILL_CONTENT.length > 2500, 'the skill should remain a complete teaching protocol')
+})
+
+test('default lesson starts with a hint and expands on a clear signal', () => {
+  for (const phrase of [
+    '引导优先，先递一小步',
+    '默认先给一小步提示',
+    '2～5 句',
+    '不要给完整解题路线、关键方程链或最终答案',
+    '还是不会',
+    '完全没思路',
+    '展开模式',
+    '明确要求优先',
+    '直接展开',
+    '不要再重复原来的提示',
+    '只要求梳理笔记',
+  ]) {
+    assert.ok(SKILL_CONTENT.includes(phrase), `missing hint-first rule: ${phrase}`)
+  }
+  assert.match(SKILL_CONTENT, /第一轮只给一点能让人动手的提示/)
+  assert.match(SKILL_CONTENT, /该只给一小步提示时没有剧透，该展开时没有缺斤少两/)
+})
+
+test('teaching voice stays lively but bounded and rigorous', () => {
+  for (const phrase of [
+    '说话活泼',
+    '像一位靠谱又好玩的学长或学姐',
+    '先别急着把所有公式请出来，让受力图先发言',
+    '表情符号不超过一两个',
+    '不要堆网络烂梗',
+    '鼓励要具体',
+    '不因为要活泼而省略条件、推导或单位',
+    '活泼但靠谱',
+  ]) {
+    assert.ok(SKILL_CONTENT.includes(phrase), `missing tone guidance: ${phrase}`)
+  }
+})
+
+test('exercise difficulty is tiered around homework and finals', () => {
+  for (const phrase of [
+    '难度雷达：以课后题、期末题为主，按原题定档',
+    '同级匹配',
+    '默认不越级',
+    '拿不准时按期末中等题处理',
+    '课后 / 基础',
+    '期末主力（默认档）',
+    '考研 / 高阶',
+    '竞赛 / 挑战',
+    '课后题、普通期末题不配考研或竞赛题当主练习',
+    '可选加餐最多一题',
+    '用户明确说“来道更难的/考研题/竞赛题”',
+    '不冒充某校往年真题，不编造出处',
+    '典型例题的难度也按“难度雷达”定档',
+  ]) {
+    assert.ok(SKILL_CONTENT.includes(phrase), `missing difficulty guidance: ${phrase}`)
+  }
 })
 
 test('host entry registers one scoped skill and one short activation section', () => {

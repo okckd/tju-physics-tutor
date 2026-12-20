@@ -1,6 +1,6 @@
 {
   "name": "@okckd/tju-physics-tutor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "大学物理伴学：面向 DSH 的习题讲评、笔记答疑与同类练习技能。",
   "type": "module",
   "license": "MIT",
